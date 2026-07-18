@@ -1,0 +1,32 @@
+{
+  "name": "btrace-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Android startup trace capture and analysis with BTrace/RheaTrace.",
+  "type": "module",
+  "bin": {
+    "btrace-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@lynx-js/trace-processor": "^0.0.1",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.15",
+    "typescript": "^5.8.3"
+  }
+}
