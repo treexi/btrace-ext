@@ -34,12 +34,17 @@ class App : Application() {
     }
 
     private fun initSdks() {
+        initMainTask()
         initCrashSdk()
         initImageLoaderAsync()
         initVideoDecoderAsyc()
         initVideoPlayerAsync()
         initRouterAsync()
         initNetwork()
+    }
+
+    private fun initMainTask() {
+        Thread.sleep(2000)
     }
 
     private fun initRouterAsync() {

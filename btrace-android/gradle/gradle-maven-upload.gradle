@@ -1,4 +1,4 @@
-apply plugin: 'maven'
+apply plugin: 'maven-publish'
 apply plugin: 'signing'
 
 ext["LOCAL_URL"] = ''
@@ -28,66 +28,92 @@ def isReleaseBuild() {
     return !POM_VERSION_NAME.contains("SNAPSHOT")
 }
 
-def getSnapshotUrl() {
+def getRepositoryUrl() {
+    if (isReleaseBuild()) {
+        return "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
+    }
     String localUrl = LOCAL_URL
-    if (localUrl != null) {
+    if (localUrl != null && !localUrl.isEmpty()) {
         return uri(localUrl)
     }
     return "https://oss.sonatype.org/content/repositories/snapshots/"
 }
 
-afterEvaluate { it ->
-    uploadArchives {
+def configurePom(pom) {
+    pom.name = POM_NAME
+    pom.packaging = POM_PACKAGING
+    pom.description = POM_DESCRIPTION
+    pom.url = POM_URL
+    pom.scm {
+        url = POM_SCM_URL
+        connection = POM_SCM_CONNECTION
+        developerConnection = POM_SCM_DEV_CONNECTION
+    }
+    pom.licenses {
+        license {
+            name = POM_LICENCE_NAME
+            url = POM_LICENCE_URL
+            distribution = POM_LICENCE_DIST
+        }
+    }
+    pom.developers {
+        developer {
+            id = POM_DEVELOPER_ID
+            name = POM_DEVELOPER_NAME
+            email = POM_DEVELOPER_EMAIL
+        }
+    }
+}
+
+afterEvaluate {
+    publishing {
         repositories {
-            mavenDeployer {
-
-                beforeDeployment { MavenDeployment deployment -> signing.signPom(deployment) }
-
-                pom.groupId = POM_GROUP_ID
-                pom.artifactId = POM_ARTIFACT_ID
-                pom.version = POM_VERSION_NAME
-
-                repository(url: "https://oss.sonatype.org/service/local/staging/deploy/maven2/") {
-                    authentication(userName: ossrhUsername, password: ossrhPassword)
+            maven {
+                url = getRepositoryUrl()
+                credentials {
+                    username = ossrhUsername
+                    password = ossrhPassword
                 }
-                snapshotRepository(url: getSnapshotUrl()) {
-                    authentication(userName: ossrhUsername, password: ossrhPassword)
+            }
+        }
+    }
+
+    if (plugins.hasPlugin('com.android.library')) {
+        publishing {
+            publications {
+                release(MavenPublication) {
+                    groupId = POM_GROUP_ID
+                    artifactId = POM_ARTIFACT_ID
+                    version = POM_VERSION_NAME
+                    from components.release
+
+                    artifact androidSourcesJar
+                    artifact androidJavadocsJar
+
+                    configurePom(pom)
                 }
+            }
+        }
+    } else if (plugins.hasPlugin('java-library')) {
+        publishing {
+            publications {
+                mavenJava(MavenPublication) {
+                    groupId = POM_GROUP_ID
+                    artifactId = POM_ARTIFACT_ID
+                    version = POM_VERSION_NAME
+                    from components.java
 
-                pom.project {
-                    name POM_NAME
-                    packaging POM_PACKAGING
-                    description POM_DESCRIPTION
-                    url POM_URL
+                    artifact sourcesJar
+                    artifact javadocJar
 
-                    scm {
-                        url POM_SCM_URL
-                        connection POM_SCM_CONNECTION
-                        developerConnection POM_SCM_DEV_CONNECTION
-                    }
-
-                    licenses {
-                        license {
-                            name POM_LICENCE_NAME
-                            url POM_LICENCE_URL
-                            distribution POM_LICENCE_DIST
-                        }
-                    }
-
-                    developers {
-                        developer {
-                            id POM_DEVELOPER_ID
-                            name POM_DEVELOPER_NAME
-                            email POM_DEVELOPER_EMAIL
-                        }
-                    }
+                    configurePom(pom)
                 }
             }
         }
     }
 
     signing {
-        required { isReleaseBuild() && gradle.taskGraph.hasTask("uploadArchives") }
-        sign configurations.archives
+        required { isReleaseBuild() && gradle.taskGraph.hasTask("publish") }
+        sign publishing.publications
     }
 }

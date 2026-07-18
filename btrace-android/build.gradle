@@ -14,7 +14,6 @@ buildscript {
         mavenLocal()
         google()
         mavenCentral()
-        jcenter()
     }
     dependencies {
         classpath "com.android.tools.build:gradle:$agp_version"
@@ -29,20 +28,19 @@ allprojects {
         mavenLocal()
         google()
         mavenCentral()
-        jcenter()
     }
 }
 
 ext {
     versions = [
-            'compileSdk': 30,
-            'buildTools': '30.0.2',
+            'compileSdk': 34,
+            'buildTools': '34.0.0',
             'minSdk'    : 21,
-            'targetSdk' : 30,
-            'ndkVersion': '21.1.6352462'
+            'targetSdk' : 34,
+            'ndkVersion': '26.1.10909125'
     ]
 }
 
-task clean(type: Delete) {
+tasks.register('clean', Delete) {
     delete rootProject.buildDir
 }

@@ -5,12 +5,13 @@ group POM_GROUP_ID
 
 android {
 	ndkVersion versions.ndkVersion
-	compileSdkVersion versions.compileSdk
+	namespace 'com.bytedance.rheatrace.trace'
+	compileSdk versions.compileSdk
 	buildToolsVersion versions.buildTools
 
 	defaultConfig {
-		minSdkVersion versions.minSdk
-		targetSdkVersion versions.targetSdk
+		minSdk versions.minSdk
+		targetSdk versions.targetSdk
 
 		consumerProguardFiles "consumer-rules.pro"
 
@@ -47,6 +48,11 @@ android {
 
 	buildFeatures {
 		prefab true
+	}
+
+	publishing {
+		singleVariant('release') {
+		}
 	}
 }
 
